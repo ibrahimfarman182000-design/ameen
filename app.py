@@ -16,111 +16,6 @@ STATUS_ORDER = {s: i for i, s in enumerate(STATUS_OPTIONS)}
 PRIORITY_ORDER = {"High": 0, "Medium": 1, "Low": 2}
 DUE_SOON_DAYS = 3
 
-# --------------
-# I18N (minimal)
-# --------------
-I18N = {
-    "en": {
-        "app_title": "✅ To‑Do List (Local JSON)",
-        "quick_add": "Quick add",
-        "task_title": "Task Title",
-        "description": "Description",
-        "priority": "Priority",
-        "due_date": "Due Date",
-        "add_task": "Add Task",
-        "filters": "Filters",
-        "search": "Search",
-        "status": "Status",
-        "sort_by": "Sort by",
-        "ascending": "Ascending",
-        "group_view": "Group by status",
-        "bulk_actions": "Bulk actions",
-        "mark_done": "Mark Done",
-        "delete": "Delete",
-        "duplicate": "Duplicate",
-        "export_csv": "Export to CSV",
-        "export_json": "Export JSON",
-        "import_json": "Import JSON",
-        "print_view": "Print-friendly table",
-        "edit": "Edit",
-        "save": "Save",
-        "cancel": "Cancel",
-        "status_label": "Update Status",
-        "no_tasks": "No tasks match your filters.",
-        "due_soon": "Due soon",
-        "overdue": "Overdue",
-        "created": "Created",
-    },
-    "ku": {
-        "app_title": "✅ لیستی ئەرک (فایلەکانی خۆجێ)",
-        "quick_add": "زیادکردنی خێرا",
-        "task_title": "ناونیشانی ئەرک",
-        "description": "وەسف",
-        "priority": "پێشەنگی",
-        "due_date": "رێککەوتی تەواوکردن",
-        "add_task": "زیاد بکە",
-        "filters": "پاڵاوتنەکان",
-        "search": "گەڕان",
-        "status": "دۆخ",
-        "sort_by": "ڕیزکردن بەپێی",
-        "ascending": "بەرزبوونەوە",
-        "group_view": "دابەشکردن بە دۆخ",
-        "bulk_actions": "کردارە گشتییەکان",
-        "mark_done": "تەواو بکە",
-        "delete": "سڕینەوە",
-        "duplicate": "دووبارەکردنەوە",
-        "export_csv": "هەناردەی CSV",
-        "export_json": "هەناردەی JSON",
-        "import_json": "هاوردەی JSON",
-        "print_view": "خشتەی چاپ",
-        "edit": "دەستکاری",
-        "save": "پاشەکەوت",
-        "cancel": "هەڵوەشاندنەوە",
-        "status_label": "نوێکردنەوەی دۆخ",
-        "no_tasks": "هیچ ئەرکێک نەمواندە.",
-        "due_soon": "نزیکەدەست",
-        "overdue": "دواکەوتوو",
-        "created": "دروستکراو",
-    },
-    "ar": {
-        "app_title": "✅ قائمة المهام (ملف محلي)",
-        "quick_add": "إضافة سريعة",
-        "task_title": "عنوان المهمة",
-        "description": "الوصف",
-        "priority": "الأولوية",
-        "due_date": "تاريخ الاستحقاق",
-        "add_task": "إضافة",
-        "filters": "عوامل التصفية",
-        "search": "بحث",
-        "status": "الحالة",
-        "sort_by": "ترتيب حسب",
-        "ascending": "تصاعدي",
-        "group_view": "تجميع حسب الحالة",
-        "bulk_actions": "إجراءات مجمعة",
-        "mark_done": "تمييز كمكتمل",
-        "delete": "حذف",
-        "duplicate": "نسخ",
-        "export_csv": "تصدير CSV",
-        "export_json": "تصدير JSON",
-        "import_json": "استيراد JSON",
-        "print_view": "عرض للطباعة",
-        "edit": "تعديل",
-        "save": "حفظ",
-        "cancel": "إلغاء",
-        "status_label": "تحديث الحالة",
-        "no_tasks": "لا توجد مهام مطابقة.",
-        "due_soon": "قريب الاستحقاق",
-        "overdue": "متأخر",
-        "created": "أُنشئ",
-    },
-}
-
-
-def t(key):
-    lang = st.session_state.get("lang", "en")
-    return I18N.get(lang, I18N["en"]).get(key, key)
-
-
 # -----------------
 # Utility functions
 # -----------------
@@ -168,9 +63,9 @@ def human_due_label(d):
         return "—"
     today = date.today()
     if d < today:
-        return badge(t("overdue"), "danger")
+        return badge("Overdue", "danger")
     if d <= today + timedelta(days=DUE_SOON_DAYS):
-        return badge(t("due_soon"), "warn")
+        return badge("Due soon", "warn")
     return ""
 
 
@@ -186,32 +81,26 @@ if "undo_stack" not in st.session_state:
     st.session_state.undo_stack = []
 if "selected" not in st.session_state:
     st.session_state.selected = set()
-if "lang" not in st.session_state:
-    st.session_state.lang = "en"
 
 # Header row
-left, mid, right = st.columns([0.5, 1, 0.5])
-with left:
-    st.title(t("app_title"))
-with right:
-    st.selectbox("Language / زمان / اللغة", ["en", "ku", "ar"], key="lang")
+st.title("✅ To‑Do List (Local JSON)")
 
 # -------------
 # Quick Add Bar
 # -------------
 with st.container(border=True):
-    st.markdown(f"**{t('quick_add')}**")
+    st.markdown("**Quick Add**")
     qa1, qa2, qa3, qa4, qa5 = st.columns([2, 3, 1, 1, 1])
     with qa1:
-        q_title = st.text_input(t("task_title"), key="q_title")
+        q_title = st.text_input("Task Title", key="q_title_input")
     with qa2:
-        q_desc = st.text_input(t("description"), key="q_desc")
+        q_desc = st.text_input("Description", key="q_desc_input")
     with qa3:
-        q_prio = st.selectbox(t("priority"), PRIORITY_OPTIONS, index=1, key="q_prio")
+        q_prio = st.selectbox("Priority", PRIORITY_OPTIONS, index=1, key="q_prio_input")
     with qa4:
-        q_due = st.date_input(t("due_date"), value=date.today())
+        q_due = st.date_input("Due Date", value=date.today(), key="q_due_input")
     with qa5:
-        if st.button(t("add_task"), use_container_width=True):
+        if st.button("Add Task", use_container_width=True, key="q_add_btn"):
             if q_title.strip():
                 st.session_state.undo_stack.append(deepcopy(st.session_state.tasks))
                 st.session_state.tasks.append({
@@ -224,8 +113,6 @@ with st.container(border=True):
                     "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
                 })
                 save_tasks(st.session_state.tasks)
-                st.session_state.q_title = ""
-                st.session_state.q_desc = ""
                 st.toast("Task added")
             else:
                 st.warning("Title is required")
@@ -233,86 +120,15 @@ with st.container(border=True):
 # --------
 # Sidebar
 # --------
-st.sidebar.header(t("filters"))
-search = st.sidebar.text_input(t("search"))
-status_filter = st.sidebar.multiselect(t("status"), STATUS_OPTIONS, default=STATUS_OPTIONS)
-prio_filter = st.sidebar.multiselect(t("priority"), PRIORITY_OPTIONS, default=PRIORITY_OPTIONS)
-start_date = st.sidebar.date_input("From", value=None)
-end_date = st.sidebar.date_input("To", value=None)
+st.sidebar.header("Filters")
+search = st.sidebar.text_input("Search")
+status_filter = st.sidebar.multiselect("Status", STATUS_OPTIONS, default=STATUS_OPTIONS)
+prio_filter = st.sidebar.multiselect("Priority", PRIORITY_OPTIONS, default=PRIORITY_OPTIONS)
 
-sort_field = st.sidebar.selectbox(t("sort_by"), ["created_at", "due_date", "priority", "status", "title"])
-sort_asc = st.sidebar.checkbox(t("ascending"), value=True)
+sort_field = st.sidebar.selectbox("Sort by", ["created_at", "due_date", "priority", "status", "title"])
+sort_asc = st.sidebar.checkbox("Ascending", value=True)
 
-group_view = st.sidebar.toggle(t("group_view"), value=True)
-
-st.sidebar.markdown("---")
-st.sidebar.subheader(t("bulk_actions"))
-col_b1, col_b2, col_b3 = st.sidebar.columns(3)
-with col_b1:
-    if st.button(t("mark_done")):
-        if st.session_state.selected:
-            st.session_state.undo_stack.append(deepcopy(st.session_state.tasks))
-            for tsk in st.session_state.tasks:
-                if tsk["id"] in st.session_state.selected:
-                    tsk["status"] = "Done"
-            save_tasks(st.session_state.tasks)
-            st.session_state.selected.clear()
-with col_b2:
-    if st.button(t("delete")):
-        if st.session_state.selected:
-            st.session_state.undo_stack.append(deepcopy(st.session_state.tasks))
-            st.session_state.tasks = [tsk for tsk in st.session_state.tasks if tsk["id"] not in st.session_state.selected]
-            save_tasks(st.session_state.tasks)
-            st.session_state.selected.clear()
-with col_b3:
-    if st.button(t("duplicate")):
-        if st.session_state.selected:
-            st.session_state.undo_stack.append(deepcopy(st.session_state.tasks))
-            new_items = []
-            for tsk in st.session_state.tasks:
-                if tsk["id"] in st.session_state.selected:
-                    cp = deepcopy(tsk)
-                    cp["id"] = next_id(st.session_state.tasks + new_items)
-                    cp["status"] = "Todo"
-                    new_items.append(cp)
-            st.session_state.tasks.extend(new_items)
-            save_tasks(st.session_state.tasks)
-            st.session_state.selected.clear()
-
-st.sidebar.markdown("---")
-if st.sidebar.button("↩️ Undo") and st.session_state.undo_stack:
-    st.session_state.tasks = st.session_state.undo_stack.pop()
-    save_tasks(st.session_state.tasks)
-
-# Import / Export
-st.sidebar.markdown("---")
-exp1, exp2 = st.sidebar.columns(2)
-with exp1:
-    if st.download_button(label=t("export_csv"),
-                          data=pd.DataFrame(st.session_state.tasks).to_csv(index=False).encode("utf-8"),
-                          file_name="tasks.csv",
-                          mime="text/csv"):
-        pass
-with exp2:
-    if st.download_button(label=t("export_json"),
-                          data=json.dumps(st.session_state.tasks, indent=2).encode("utf-8"),
-                          file_name="tasks.json",
-                          mime="application/json"):
-        pass
-
-uploaded = st.sidebar.file_uploader(t("import_json"), type=["json"], accept_multiple_files=False)
-if uploaded is not None:
-    try:
-        imported = json.load(uploaded)
-        if isinstance(imported, list):
-            st.session_state.undo_stack.append(deepcopy(st.session_state.tasks))
-            st.session_state.tasks = imported
-            save_tasks(st.session_state.tasks)
-            st.sidebar.success("Imported ✓")
-        else:
-            st.sidebar.error("Invalid JSON format")
-    except Exception as e:
-        st.sidebar.error(f"Import failed: {e}")
+group_view = st.sidebar.toggle("Group by status", value=True)
 
 # ----------------------
 # Filtering & Sorting
@@ -327,11 +143,6 @@ def task_passes(tsk):
         q = search.lower()
         if q not in tsk.get("title", "").lower() and q not in tsk.get("description", "").lower():
             return False
-    sd = parse_date(tsk.get("due_date"))
-    if start_date and sd and sd < start_date:
-        return False
-    if end_date and sd and sd > end_date:
-        return False
     return True
 
 items = [t for t in st.session_state.tasks if task_passes(t)]
@@ -353,7 +164,7 @@ else:
 # ----------------------
 
 def render_task(tsk):
-    """Render a single task card with actions and inline edit."""
+    """Render a single task card with actions."""
     is_selected = st.checkbox("", key=f"sel_{tsk['id']}", value=(tsk["id"] in st.session_state.selected))
     if is_selected:
         st.session_state.selected.add(tsk["id"])
@@ -366,21 +177,18 @@ def render_task(tsk):
     st.markdown(f"### {title}  "+
                 f"{badge(pr, 'ok' if pr=='Low' else ('warn' if pr=='Medium' else 'danger'))} " +
                 (human_due_label(du) or ""), unsafe_allow_html=True)
-    st.caption(f"{t('created')}: {tsk.get('created_at','—')} · {t('status')}: {tsk.get('status','—')} · {t('due_date')}: {tsk.get('due_date','—')}")
+    st.caption(f"Created: {tsk.get('created_at','—')} · Status: {tsk.get('status','—')} · Due: {tsk.get('due_date','—')}")
     if tsk.get("description"):
         st.write(tsk.get("description"))
 
-    c1, c2, c3, c4, c5 = st.columns([1, 1, 1, 1, 4])
+    c1, c2, c3, c4 = st.columns([1, 1, 1, 1])
     with c1:
-        if st.button(t("edit"), key=f"edit_{tsk['id']}"):
-            st.session_state[f"editing_{tsk['id']}"] = True
-    with c2:
-        if st.button(t("mark_done"), key=f"done_{tsk['id']}"):
+        if st.button("Mark Done", key=f"done_{tsk['id']}"):
             st.session_state.undo_stack.append(deepcopy(st.session_state.tasks))
             tsk["status"] = "Done"
             save_tasks(st.session_state.tasks)
-    with c3:
-        if st.button(t("duplicate"), key=f"dup_{tsk['id']}"):
+    with c2:
+        if st.button("Duplicate", key=f"dup_{tsk['id']}"):
             st.session_state.undo_stack.append(deepcopy(st.session_state.tasks))
             cp = deepcopy(tsk)
             cp["id"] = next_id(st.session_state.tasks)
@@ -388,47 +196,21 @@ def render_task(tsk):
             cp["created_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             st.session_state.tasks.append(cp)
             save_tasks(st.session_state.tasks)
-    with c4:
-        if st.button(t("delete"), key=f"del_{tsk['id']}"):
+    with c3:
+        if st.button("Delete", key=f"del_{tsk['id']}"):
             st.session_state.undo_stack.append(deepcopy(st.session_state.tasks))
             st.session_state.tasks = [x for x in st.session_state.tasks if x["id"] != tsk["id"]]
             save_tasks(st.session_state.tasks)
-
-    # Inline Edit
-    if st.session_state.get(f"editing_{tsk['id']}"):
-        st.divider()
-        with st.form(f"edit_form_{tsk['id']}"):
-            nt = st.text_input(t("task_title"), value=tsk.get("title", ""))
-            nd = st.text_area(t("description"), value=tsk.get("description", ""))
-            np = st.selectbox(t("priority"), PRIORITY_OPTIONS, index=PRIORITY_OPTIONS.index(tsk.get("priority", "Medium")))
-            ndue = st.date_input(t("due_date"), value=parse_date(tsk.get("due_date")) or date.today())
-            ns = st.selectbox(t("status_label"), STATUS_OPTIONS, index=STATUS_OPTIONS.index(tsk.get("status", "Todo")))
-            s1, s2 = st.columns(2)
-            with s1:
-                if st.form_submit_button(t("save")):
-                    st.session_state.undo_stack.append(deepcopy(st.session_state.tasks))
-                    tsk.update({
-                        "title": nt.strip(),
-                        "description": nd.strip(),
-                        "priority": np,
-                        "due_date": str(ndue),
-                        "status": ns,
-                    })
-                    save_tasks(st.session_state.tasks)
-                    st.session_state[f"editing_{tsk['id']}"] = False
-            with s2:
-                if st.form_submit_button(t("cancel")):
-                    st.session_state[f"editing_{tsk['id']}"] = False
 
 
 # ----------------------
 # Main content area
 # ----------------------
 if not items:
-    st.info(t("no_tasks"))
+    st.info("No tasks match your filters.")
 else:
     if group_view:
-        st.subheader(t("group_view"))
+        st.subheader("Grouped by status")
         cols = st.columns(3)
         groups = {s: [i for i in items if i.get("status") == s] for s in STATUS_OPTIONS}
         for idx, s in enumerate(STATUS_OPTIONS):
@@ -445,6 +227,6 @@ else:
 
     st.markdown("---")
     # Print-friendly table
-    if st.checkbox(t("print_view")):
+    if st.checkbox("Print-friendly table"):
         tbl = pd.DataFrame(items)[["id", "title", "description", "status", "priority", "due_date", "created_at"]]
         st.dataframe(tbl, use_container_width=True, hide_index=True)
